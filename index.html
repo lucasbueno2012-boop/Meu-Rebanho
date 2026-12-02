@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101713">
+<title>Meu Rebanho</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101713;color:#f1f5f2;font-family:Arial,sans-serif;padding:18px}
+header{padding:18px 0}
+h1{color:#65d68a;margin:0}
+.sub{color:#9aaba0;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+button{background:#234d35;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
+nav button{flex:1}
+button.active{background:#42a866}
+section{display:none}
+section.active{display:block}
+.card{background:#1b2720;padding:16px;border-radius:14px;margin:12px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;background:#101713;color:white;border:1px solid #405447;border-radius:8px}
+label{font-size:13px;color:#b9c8bd}
+.big{font-size:25px;font-weight:bold;color:#65d68a}
+.item{border-bottom:1px solid #35443a;padding:12px 0}
+.small{color:#aab8ae;font-size:13px}
+.danger{background:#783d3d}
+</style>
+</head>
+<body>
+<header>
+<h1>🐂 Meu Rebanho</h1>
+<div class="sub">Gestão simples da sua propriedade</div>
+</header>
+
+<nav>
+<button class="active" onclick="aba('inicio',this)">Início</button>
+<button onclick="aba('animais',this)">Animais</button>
+<button onclick="aba('financas',this)">Finanças</button>
+<button onclick="aba('simulador',this)">Simulador</button>
+</nav>
+
+<section id="inicio" class="active">
+<div class="card">
+<div class="small">Total de animais cadastrados</div>
+<div class="big" id="total">0</div>
+</div>
+<div class="card">
+<div class="small">Valor estimado do rebanho</div>
+<div class="big" id="patrimonio">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="small">Saldo financeiro registrado</div>
+<div class="big" id="saldo">R$ 0,00</div>
+</div>
+</section>
+
+<section id="animais">
+<div class="card">
+<h3>Adicionar animal</h3>
+<label>Nome ou identificação</label>
+<input id="nome" placeholder="Ex.: Vaca 01">
+<label>Categoria</label>
+<select id="categoria">
+<option>Vaca</option><option>Novilha</option><option>Bezerra</option>
+<option>Bezerro</option><option>Touro</option><option>Garrote</option>
+</select>
+<label>Sexo</label>
+<select id="sexo"><option>Fêmea</option><option>Macho</option></select>
+<label>Valor estimado (R$)</label>
+<input id="valor" type="number" min="0" placeholder="Ex.: 4000">
+<label>Observações</label>
+<textarea id="obs" placeholder="Idade, raça, situação..."></textarea>
+<button onclick="adicionarAnimal()">Cadastrar animal</button>
+</div>
+<div class="card">
+<h3>Meu rebanho</h3>
+<div id="listaAnimais"></div>
+</div>
+</section>
+
+<section id="financas">
+<div class="card">
+<h3>Lançamento financeiro</h3>
+<label>Descrição</label>
+<input id="descricao" placeholder="Ex.: Venda de bezerro">
+<label>Tipo</label>
+<select id="tipo"><option value="entrada">Entrada</option><option value="saida">Despesa</option></select>
+<label>Valor (R$)</label>
+<input id="valorFin" type="number" min="0" placeholder="Valor">
+<button onclick="lancar()">Registrar lançamento</button>
+</div>
+<div class="card">
+<h3>Movimentações</h3>
+<div id="listaFinancas"></div>
+</div>
+</section>
+
+<section id="simulador">
+<div class="card">
+<h3>Simular venda de animais</h3>
+<label>Quantidade de animais</label>
+<input id="qtd" type="number" min="1" value="1">
+<label>Valor de venda por animal (R$)</label>
+<input id="venda" type="number" min="0" placeholder="Ex.: 5000">
+<label>Custo de compra por animal (R$)</label>
+<input id="custo" type="number" min="0" placeholder="Ex.: 3000">
+<label>Outros custos totais (R$)</label>
+<input id="outros" type="number" min="0" value="0">
+<button onclick="simular()">Calcular resultado</button>
+<div class="card" id="resultado">Preencha os valores para simular.</div>
+</div>
+</section>
+
+<script>
+let animais=JSON.parse(localStorage.getItem('animais')||'[]');
+let financas=JSON.parse(localStorage.getItem('financas')||'[]');
+
+function salvar(){
+ localStorage.setItem('animais',JSON.stringify(animais));
+ localStorage.setItem('financas',JSON.stringify(financas));
+ atualizar();
+}
+function dinheiro(v){
+ return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function aba(id,botao){
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ botao.classList.add('active');
+}
+function adicionarAnimal(){
+ let nome=document.getElementById('nome').value.trim();
+ let valor=Number(document.getElementById('valor').value);
+ if(!nome||valor<0||document.getElementById('valor').value===''){
+  alert('Preencha a identificação e o valor.');return;
+ }
+ animais.push({
+  nome,categoria:categoria.value,sexo:sexo.value,valor,
+  obs:document.getElementById('obs').value
+ });
+ document.getElementById('nome').value='';
+ document.getElementById('valor').value='';
+ document.getElementById('obs').value='';
+ salvar();
+}
+function excluirAnimal(i){
+ if(confirm('Excluir este animal?')){animais.splice(i,1);salvar();}
+}
+function lancar(){
+ let descricao=document.getElementById('descricao').value.trim();
+ let valor=Number(document.getElementById('valorFin').value);
+ if(!descricao||!valor||valor<0){alert('Preencha a descrição e o valor.');return;}
+ financas.push({descricao,tipo:document.getElementById('tipo').value,valor});
+ document.getElementById('descricao').value='';
+ document.getElementById('valorFin').value='';
+ salvar();
+}
+function excluirFinanca(i){
+ if(confirm('Excluir este lançamento?')){financas.splice(i,1);salvar();}
+}
+function atualizar(){
+ document.getElementById('total').textContent=animais.length;
+ let patrimonio=animais.reduce((s,a)=>s+a.valor,0);
+ let saldo=financas.reduce((s,f)=>s+(f.tipo==='entrada'?f.valor:-f.valor),0);
+ document.getElementById('patrimonio').textContent=dinheiro(patrimonio);
+ document.getElementById('saldo').textContent=dinheiro(saldo);
+ document.getElementById('listaAnimais').innerHTML=animais.map((a,i)=>
+ `<div class="item"><b>${a.nome}</b> — ${a.categoria}<br>
+ <span class="small">${a.sexo} · ${dinheiro(a.valor)}<br>${a.obs||''}</span><br>
+ <button class="danger" onclick="excluirAnimal(${i})">Excluir</button></div>`
+ ).join('')||'Nenhum animal cadastrado.';
+ document.getElementById('listaFinancas').innerHTML=financas.map((f,i)=>
+ `<div class="item"><b>${f.descricao}</b><br>
+ <span class="small">${f.tipo==='entrada'?'Entrada':'Despesa'} · ${dinheiro(f.valor)}</span><br>
+ <button class="danger" onclick="excluirFinanca(${i})">Excluir</button></div>`
+ ).join('')||'Nenhum lançamento registrado.';
+}
+function simular(){
+ let q=Number(document.getElementById('qtd').value);
+ let v=Number(document.getElementById('venda').value);
+ let c=Number(document.getElementById('custo').value);
+ let o=Number(document.getElementById('outros').value);
+ if(q<1||v<0||c<0||o<0){alert('Confira os valores.');return;}
+ let receita=q*v, custoTotal=q*c+o, lucro=receita-custoTotal;
+ document.getElementById('resultado').innerHTML=
+ `<p>Receita total: <b>${dinheiro(receita)}</b></p>
+ <p>Custos totais: <b>${dinheiro(custoTotal)}</b></p>
+ <p>Resultado estimado:</p><div class="big">${dinheiro(lucro)}</div>`;
+}
+atualizar();
+</script>
+</body>
+</html>
