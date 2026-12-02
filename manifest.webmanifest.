@@ -1,0 +1,18 @@
+{
+  "name": "Meu Rebanho",
+  "short_name": "Rebanho",
+  "description": "Gestão da sua propriedade e do seu rebanho.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
